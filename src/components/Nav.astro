@@ -1,0 +1,74 @@
+---
+import Icon from './Icon.astro';
+import { site } from '../data/portfolio';
+
+const base = import.meta.env.BASE_URL;
+const links = [
+  { label: 'Work', href: '#work' },
+  { label: 'Research', href: '#research' },
+  { label: 'Experience', href: '#experience' },
+  { label: 'Contact', href: '#contact' },
+];
+---
+
+<header class="fixed inset-x-0 top-0 z-50">
+  <div class="container-x pt-3">
+    <nav
+      class="flex h-14 items-center justify-between border border-line bg-ink/70 pr-2 pl-4 backdrop-blur-xl"
+      aria-label="Primary"
+    >
+      <a href="#top" class="flex items-center gap-2.5" aria-label={`${site.name}, back to top`}>
+        <span class="grid grid-cols-2 gap-[2px]" aria-hidden="true">
+          <i class="size-[7px] rounded-[1px] bg-v1"></i><i class="size-[7px] rounded-[1px] bg-v3"></i>
+          <i class="size-[7px] rounded-[1px] bg-v4"></i><i class="size-[7px] rounded-[1px] bg-v5"></i>
+        </span>
+        <span class="pixel text-[15px] text-fg">just1truc</span>
+      </a>
+
+      <ul class="hidden items-center gap-1 md:flex">
+        {
+          links.map((l) => (
+            <li>
+              <a href={l.href} class="rounded-lg px-3 py-2 text-sm text-muted transition-colors hover:bg-white/5 hover:text-fg">
+                {l.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+
+      <div class="flex items-center gap-2">
+        <a
+          href={`${base}${site.cvPath}`}
+          download
+          class="notch hidden items-center gap-1.5 bg-fg px-3.5 py-2 text-sm font-medium text-ink transition-transform hover:-translate-y-px sm:inline-flex"
+        >
+          <Icon name="download" class="size-4" /> Résumé
+        </a>
+        <button
+          id="menu-toggle"
+          type="button"
+          class="grid size-10 place-items-center rounded-xl text-fg hover:bg-white/5 md:hidden"
+          aria-controls="mobile-menu"
+          aria-expanded="false"
+          aria-label="Open menu"
+        >
+          <Icon name="menu" class="size-5" />
+        </button>
+      </div>
+    </nav>
+
+    <div id="mobile-menu" hidden class="mt-2 rounded-2xl border border-line bg-panel/95 p-2 backdrop-blur-xl md:hidden">
+      {
+        links.map((l) => (
+          <a href={l.href} class="block rounded-lg px-3 py-3 text-fg hover:bg-white/5">
+            {l.label}
+          </a>
+        ))
+      }
+      <a href={`${base}${site.cvPath}`} download class="mt-1 flex items-center gap-2 rounded-lg bg-fg px-3 py-3 font-medium text-ink">
+        <Icon name="download" class="size-4" /> Download résumé
+      </a>
+    </div>
+  </div>
+</header>

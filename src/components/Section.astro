@@ -1,0 +1,60 @@
+---
+/**
+ * One page section: a pixel band on the top edge, a label bar, a big pixel
+ * index next to the title, then the content. `accent`/`accent2` theme the
+ * band, labels, card brackets and hover glows inside the section; `tone`
+ * picks the background texture so neighbouring sections read as distinct.
+ */
+import PixelBand from './PixelBand.astro';
+
+interface Props {
+  id: string;
+  index: string;
+  label: string;
+  title: string;
+  lede?: string;
+  /** Right-hand side of the label bar, e.g. "3 projects". */
+  meta?: string;
+  accent: string;
+  accent2: string;
+  tone?: 'plain' | 'dots' | 'grid';
+}
+const { id, index, label, title, lede, meta, accent, accent2, tone = 'plain' } = Astro.props;
+---
+
+<section id={id} class="relative isolate" style={`--accent:${accent};--accent-2:${accent2}`} aria-labelledby={`${id}-heading`}>
+  {
+    tone !== 'plain' && (
+      <div
+        class:list={[
+          'pointer-events-none absolute inset-0 -z-10 [mask-image:linear-gradient(transparent,#000_12%,#000_70%,transparent)]',
+          tone === 'dots' ? 'dots bg-panel/40' : 'gridlines',
+        ]}
+        aria-hidden="true"
+      />
+    )
+  }
+  <PixelBand seed={Number(index) * 7919} />
+
+  <div class="container-x pt-14 pb-24 sm:pt-20 sm:pb-32">
+    <div class="reveal mb-10 sm:mb-14">
+      <p class="kicker flex items-center justify-between gap-4 border-b border-line pb-3">
+        <span class="flex items-center gap-2.5">
+          <i class="size-2 bg-accent" aria-hidden="true"></i>
+          <span class="text-fg">{label}</span>
+        </span>
+        {meta && <span>{meta}</span>}
+      </p>
+      <div class="mt-8 grid items-end gap-x-8 gap-y-3 sm:grid-cols-[auto_1fr]">
+        <span class="pixel text-accent text-[clamp(4rem,11vw,8.5rem)] leading-[0.75]" aria-hidden="true" data-scramble>{index}</span>
+        <div>
+          <h2 id={`${id}-heading`} class="max-w-3xl text-[clamp(2rem,4.6vw,3.4rem)] leading-[1] font-semibold tracking-[-0.04em] text-balance">
+            {title}
+          </h2>
+          {lede && <p class="mt-3 max-w-2xl text-muted text-pretty">{lede}</p>}
+        </div>
+      </div>
+    </div>
+    <slot />
+  </div>
+</section>

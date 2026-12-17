@@ -1,0 +1,38 @@
+---
+/**
+ * Full-bleed band of square pixels: solid at the top edge, dissolving row by
+ * row, coloured from --accent to --accent-2. A few cells flicker. The layout is
+ * seeded so every section gets its own pattern but builds are reproducible.
+ */
+interface Props {
+  seed: number;
+  /** Fill probability per row, top to bottom. */
+  rows?: number[];
+  cols?: number;
+  class?: string;
+}
+const { seed, rows = [1, 0.72, 0.4, 0.14], cols = 56, class: className = '' } = Astro.props;
+
+// Small deterministic PRNG (mulberry32).
+let s = seed >>> 0;
+const rand = () => {
+  s = (s + 0x6d2b79f5) >>> 0;
+  let t = s;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+
+const cells = rows.flatMap((p, r) =>
+  Array.from({ length: cols }, (_, c) => ({
+    on: rand() < p,
+    x: (c / (cols - 1)).toFixed(3),
+    o: (0.55 + rand() * 0.45 - r * 0.08).toFixed(2),
+    t: `${(rand() * 8).toFixed(2)}s`,
+  })),
+);
+---
+
+<div class:list={['pixel-band', className]} style={`--cols:${cols}`} aria-hidden="true">
+  {cells.map((c) => (c.on ? <i style={`--x:${c.x};--o:${c.o};--t:-${c.t}`} /> : <i class="off" />))}
+</div>

@@ -1,0 +1,48 @@
+---
+/** A paper as a card: header bar, one line, its diagram, its result, links. */
+import Icon from './Icon.astro';
+import VoxelChart from './VoxelChart.astro';
+import TreeDiagram from './TreeDiagram.astro';
+import SpeakerDiagram from './SpeakerDiagram.astro';
+import type { Research } from '../data/portfolio';
+
+interface Props {
+  item: Research;
+}
+const { item } = Astro.props;
+---
+
+<article class="reveal panel glow-hover flex flex-col overflow-hidden">
+  <header class="flex items-center justify-between gap-3 border-b border-line bg-white/[0.015] px-5 py-3 sm:px-6">
+    <span class="kicker text-[10px]">{item.where}</span>
+    <span class="font-mono text-[11px] text-dim">{item.period}</span>
+  </header>
+
+  <div class="px-5 pt-6 pb-5 sm:px-6">
+    <h3 class="pixel text-[2.6rem] leading-none text-fg">{item.name}</h3>
+    <p class="mt-3 text-muted text-pretty">{item.summary}</p>
+  </div>
+
+  <div class="dots border-y border-line bg-ink/50 p-5 sm:px-6">
+    {item.speakerDiagram && <SpeakerDiagram />}
+    {item.treeDiagram && <TreeDiagram />}
+  </div>
+
+  {item.result && <VoxelChart chart={item.result} />}
+
+  <footer class="mt-auto flex flex-wrap items-center gap-2 border-t border-line px-5 py-4 sm:px-6">
+    <p class="flex flex-wrap gap-x-3 font-mono text-[11px] text-dim">
+      {item.tags.map((t) => <span>#{t.toLowerCase().replaceAll(' ', '-')}</span>)}
+    </p>
+    <span class="ml-auto flex flex-wrap gap-2">
+      {
+        item.links.map((l) => (
+          <a href={l.href} class="notch group inline-flex items-center gap-1.5 bg-white/[0.07] px-3 py-1.5 text-sm hover:bg-white/[0.14]">
+            {l.label}
+            <Icon name="arrow" class="size-3.5 -rotate-45 transition-transform group-hover:rotate-0" />
+          </a>
+        ))
+      }
+    </span>
+  </footer>
+</article>

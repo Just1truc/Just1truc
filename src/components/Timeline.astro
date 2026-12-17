@@ -1,0 +1,93 @@
+---
+/**
+ * Career as a Gantt chart: one bar per role on a shared year axis.
+ * Work bars use the ramp colour for their start date; study bars are outlined.
+ */
+import type { Role } from '../data/portfolio';
+import { rampCss } from '../lib/ramp';
+import { formatMonth } from '../lib/dates';
+
+interface Props {
+  roles: Role[];
+  /** "Now" as a fractional year, for ongoing roles and the axis end. */
+  now: number;
+}
+const { roles, now } = Astro.props;
+
+const from = Math.floor(Math.min(...roles.map((r) => r.start)));
+const to = Math.ceil(now);
+const span = to - from;
+const pct = (y: number) => ((y - from) / span) * 100;
+const years = Array.from({ length: span + 1 }, (_, i) => from + i);
+
+---
+
+<div class="reveal panel p-5 sm:p-7">
+  <!-- Year axis -->
+  <div class="relative mb-3 h-4 sm:ml-[20.5rem]" aria-hidden="true">
+    {
+      years.map((y) => (
+        <span class="pixel absolute -translate-x-1/2 text-[11px] text-dim" style={`left:${pct(y)}%`}>
+          {y === to ? '' : `'${String(y).slice(2)}`}
+        </span>
+      ))
+    }
+  </div>
+
+  <ol class="focus-group space-y-2.5">
+    {
+      roles.map((r, i) => {
+        const end = r.end ?? now;
+        const color = rampCss((r.start - from) / span);
+        // Notes go inside bars that have room, beside the bar otherwise.
+        const fits = pct(end) - pct(r.start) >= 16;
+        return (
+          <li class="group reveal grid items-center gap-x-4 gap-y-1 sm:grid-cols-[19.5rem_1fr]" style={`--d:${i * 40}ms`}>
+            <p class="truncate text-sm">
+              <span class="text-fg">{r.company}</span>
+              <span class="text-muted group-hover:hidden"> · {r.role}</span>
+              <span class="pixel hidden text-xs text-accent group-hover:inline" aria-hidden="true"> · {formatMonth(r.start)} → {r.end ? formatMonth(r.end) : 'now'}</span>
+              {r.note && !fits && <span class="font-mono text-[11px] text-dim sm:hidden"> · {r.note}</span>}
+            </p>
+            <div class="relative h-7">
+              {years.map((y) => (
+                <i class="absolute inset-y-0 w-px bg-white/[0.05]" style={`left:${pct(y)}%`} aria-hidden="true" />
+              ))}
+              <div
+                class="tl-bar absolute inset-y-0 flex items-center overflow-hidden px-2 transition-[filter] group-hover:brightness-125"
+                style={
+                  r.kind === 'work'
+                    ? `left:${pct(r.start)}%;width:${pct(end) - pct(r.start)}%;background:${color};--i:${i}`
+                    : `left:${pct(r.start)}%;width:${pct(end) - pct(r.start)}%;box-shadow:inset 0 0 0 1.5px ${color};--i:${i}`
+                }
+              >
+                <span class="sr-only">
+                  {formatMonth(r.start)} to {r.end ? formatMonth(r.end) : 'now'}.
+                </span>
+                {r.note && fits && (
+                  <span class={`truncate font-mono text-[11px] whitespace-nowrap ${r.kind === 'work' ? 'text-ink' : 'text-fg/90'}`}>
+                    {r.note}
+                  </span>
+                )}
+              </div>
+              {r.note && !fits && (
+                <span
+                  class="absolute top-1/2 hidden -translate-y-1/2 font-mono text-[11px] whitespace-nowrap text-muted sm:block"
+                  style={pct(end) < 78 ? `left:calc(${pct(end)}% + 8px)` : `right:calc(${100 - pct(r.start)}% + 8px)`}
+                >
+                  {r.note}
+                </span>
+              )}
+              {!r.end && <span class="live-dot absolute top-1/2 -translate-y-1/2" style={`left:calc(${pct(now)}% + 6px)`} aria-hidden="true" />}
+            </div>
+          </li>
+        );
+      })
+    }
+  </ol>
+
+  <p class="mt-5 flex flex-wrap gap-x-5 gap-y-1 text-xs text-dim sm:ml-[20.5rem]" aria-hidden="true">
+    <span class="inline-flex items-center gap-1.5"><i class="h-2.5 w-4 bg-ramp"></i>work</span>
+    <span class="inline-flex items-center gap-1.5"><i class="h-2.5 w-4 shadow-[inset_0_0_0_1.5px_var(--color-v3)]"></i>study</span>
+  </p>
+</div>

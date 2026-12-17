@@ -1,0 +1,80 @@
+---
+import Icon from './Icon.astro';
+import VoxelField from './VoxelField.astro';
+import { site } from '../data/portfolio';
+
+const base = import.meta.env.BASE_URL;
+---
+
+<section id="top" class="relative isolate overflow-hidden pt-28 sm:pt-32">
+  <!-- Ambient glow + dot grid -->
+  <div class="dots pointer-events-none absolute inset-0 -z-10 [mask-image:radial-gradient(ellipse_at_70%_30%,#000_20%,transparent_70%)]" aria-hidden="true"></div>
+  <div
+    class="pointer-events-none absolute -top-40 right-[-10%] -z-10 size-[44rem] rounded-full opacity-35 blur-[120px]"
+    style="background: radial-gradient(circle, var(--color-v4), var(--color-v5) 45%, transparent 70%)"
+    aria-hidden="true"
+  >
+  </div>
+
+  <div class="container-x grid items-center gap-6 lg:grid-cols-[1.05fr_1fr]">
+    <div class="relative z-10">
+      <p class="reveal inline-flex items-center gap-2.5 rounded-full border border-line bg-white/[0.03] py-1.5 pr-3.5 pl-3 text-[13px] text-muted">
+        <span class="live-dot" aria-hidden="true"></span>
+        {site.status}
+      </p>
+
+      <h1 class="reveal mt-6 text-[clamp(2.6rem,7vw,5.4rem)] leading-[0.95] font-semibold tracking-[-0.045em] text-balance" style="--d:80ms">
+        I make models <span class="pixel font-normal tracking-normal text-ramp">train</span> and
+        <span class="pixel font-normal tracking-normal text-ramp">serve</span> faster.
+      </h1>
+
+      <p class="reveal mt-6 max-w-xl text-lg leading-relaxed text-muted text-pretty" style="--d:160ms">
+        <span class="text-fg">Justin Duc</span> · Triton & CUDA kernels, and the compilers that ship them.
+      </p>
+
+      <div class="reveal mt-8 flex flex-wrap gap-3" style="--d:240ms">
+        <a href="#work" class="group notch inline-flex items-center gap-2 bg-ramp px-5 py-3 font-medium text-ink transition-[filter,translate] hover:-translate-y-0.5 hover:brightness-110">
+          See the numbers
+          <Icon name="arrow" class="size-4 transition-transform group-hover:translate-x-0.5" />
+        </a>
+        <a href={`${base}${site.cvPath}`} download class="inline-flex items-center gap-2 border border-line-strong px-5 py-3 font-medium text-fg transition-colors hover:bg-white/5">
+          <Icon name="download" class="size-4" /> Résumé (PDF)
+        </a>
+        <a href="https://github.com/Just1truc" class="inline-flex items-center gap-2 border border-line-strong px-4 py-3 text-fg transition-colors hover:bg-white/5">
+          <Icon name="github" class="size-4" /> <span class="pixel text-sm">@{site.handle}</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="relative -mx-4 h-[300px] sm:mx-0 sm:h-[420px] lg:h-[540px]">
+      <VoxelField class="absolute inset-0 size-full" />
+      <p class="kicker pointer-events-none absolute right-2 bottom-2 hidden text-dim sm:block">hover me ▸ sparse voxel field</p>
+    </div>
+  </div>
+
+  <!-- Stat strip -->
+  <div class="container-x mt-10 pb-6 lg:mt-12">
+    <dl class="reveal grid grid-cols-2 overflow-hidden rounded-2xl border border-line bg-line lg:grid-cols-4" style="gap:1px">
+      {
+        site.heroStats.map((s) => (
+          <div class="bg-ink/95 p-5 sm:p-6">
+            <dt class="sr-only">{s.label}</dt>
+            <dd class="pixel text-[clamp(1.9rem,4.4vw,3rem)] leading-none text-fg">
+              {s.display ?? (
+                <>
+                  {s.prefix}
+                  <span data-count={s.value} data-decimals={s.decimals ?? 0}>
+                    {s.value.toFixed(s.decimals ?? 0)}
+                  </span>
+                  <span class="text-ramp">{s.suffix}</span>
+                </>
+              )}
+            </dd>
+            <dd class="mt-3 text-sm font-medium text-fg">{s.label}</dd>
+            <dd class="mt-1 text-xs text-muted">{s.context}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</section>

@@ -1,0 +1,332 @@
+@import 'tailwindcss';
+
+/* ------------------------------------------------------------------ tokens */
+@theme {
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-pixel: 'Geist Pixel', 'Geist Mono Variable', ui-monospace, monospace;
+
+  /* Blocky by default: every rounded-* utility stays nearly square. */
+  --radius-sm: 1px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 3px;
+  --radius-2xl: 3px;
+
+  --color-ink: #07070a;
+  --color-panel: #0e0e13;
+  --color-panel-2: #15151c;
+  --color-line: rgb(255 255 255 / 0.08);
+  --color-line-strong: rgb(255 255 255 / 0.16);
+  --color-fg: #f4f2ec;
+  --color-muted: #9b99a6;
+  --color-dim: #5d5b68;
+
+  /* voxel ramp: sun → ember → magenta → violet → blue */
+  --color-v1: #ffe45c;
+  --color-v2: #ffac2e;
+  --color-v3: #ff6a2c;
+  --color-v4: #ff2e63;
+  --color-v5: #a259ff;
+  --color-v6: #4d7cff;
+  --color-ok: #6dfc9b;
+}
+
+:root {
+  color-scheme: dark;
+  --ramp: linear-gradient(90deg, var(--color-v1), var(--color-v2), var(--color-v3), var(--color-v4), var(--color-v5), var(--color-v6));
+  /* Each <Section> overrides this; brackets, labels and glows follow it. */
+  --accent: var(--color-v2);
+}
+
+/* Corner-bracket size and colour, animatable because they are registered. */
+@property --tk {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 8px;
+}
+@property --tick {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: rgb(255 255 255 / 0.3);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-ink);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  font-feature-settings: 'ss01', 'cv11';
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--color-v3);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-v2);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* --------------------------------------------------------------- utilities */
+@utility container-x {
+  width: 100%;
+  max-width: 76rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  @media (width >= 40rem) {
+    padding-inline: 2rem;
+  }
+}
+
+@utility text-ramp {
+  background: var(--ramp);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility bg-ramp {
+  background: var(--ramp);
+}
+
+@utility text-accent {
+  color: var(--accent);
+}
+
+@utility bg-accent {
+  background: var(--accent);
+}
+
+@utility pixel {
+  font-family: var(--font-pixel);
+  letter-spacing: 0.02em;
+}
+
+/* Little pixel-font label: "■ 01 / IMPACT" */
+@utility kicker {
+  font-family: var(--font-pixel);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+/* Square panel with a hairline border; corner brackets come from ::after (below). */
+@utility panel {
+  position: relative;
+  border: 1px solid var(--color-line);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.03), transparent 40%),
+    var(--color-panel);
+}
+
+/* Pixel-art corners: each corner loses one 4px step. */
+@utility notch {
+  --n: 4px;
+  clip-path: polygon(
+    0 var(--n), var(--n) var(--n), var(--n) 0,
+    calc(100% - var(--n)) 0, calc(100% - var(--n)) var(--n), 100% var(--n),
+    100% calc(100% - var(--n)), calc(100% - var(--n)) calc(100% - var(--n)), calc(100% - var(--n)) 100%,
+    var(--n) 100%, var(--n) calc(100% - var(--n)), 0 calc(100% - var(--n))
+  );
+  /* clip-path would hide an outside focus ring, so draw it inside. */
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -6px;
+  }
+}
+
+/* Background textures for section tones. */
+@utility dots {
+  background-image: radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+@utility gridlines {
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.04) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+/* -------------------------------------------------------------- brackets */
+/* fal/Modal-style corner brackets over any .panel or .brackets element. */
+.brackets {
+  position: relative;
+}
+:where(.panel, .brackets)::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--tick) 0 0) left top / var(--tk) 2px,
+    linear-gradient(var(--tick) 0 0) left top / 2px var(--tk),
+    linear-gradient(var(--tick) 0 0) right top / var(--tk) 2px,
+    linear-gradient(var(--tick) 0 0) right top / 2px var(--tk),
+    linear-gradient(var(--tick) 0 0) left bottom / var(--tk) 2px,
+    linear-gradient(var(--tick) 0 0) left bottom / 2px var(--tk),
+    linear-gradient(var(--tick) 0 0) right bottom / var(--tk) 2px,
+    linear-gradient(var(--tick) 0 0) right bottom / 2px var(--tk);
+  background-repeat: no-repeat;
+  transition:
+    --tk 0.45s cubic-bezier(0.2, 0.7, 0.2, 1),
+    --tick 0.3s;
+}
+
+/* Interactive cards: brackets stretch and take the section accent, and a
+   soft spotlight follows the pointer (--mx/--my are set from BaseLayout). */
+.glow-hover:hover::after,
+.glow-hover:focus-within::after {
+  --tk: 28px;
+  --tick: var(--accent);
+}
+.glow-hover::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklab, var(--accent) 13%, transparent), transparent 65%);
+}
+.glow-hover:hover::before {
+  opacity: 1;
+}
+
+/* Hovering one child of a .focus-group dims its siblings. */
+.focus-group > * {
+  transition: opacity 0.25s;
+}
+.focus-group:has(> :hover) > :not(:hover) {
+  opacity: 0.3;
+}
+
+/* ---------------------------------------------------------------- reveal */
+/* Only hide when JS is running (html.js), so no-JS visitors see everything. */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--d, 0ms);
+}
+.js .reveal.in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Timeline bars grow from their start date once their row is revealed. */
+.tl-bar {
+  transform-origin: left center;
+  transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: calc(var(--i, 0) * 50ms + 150ms);
+}
+.js .reveal:not(.in) .tl-bar {
+  transform: scaleX(0);
+}
+
+/* ------------------------------------------------------------ pixel band */
+/* Full-bleed strip of square pixels that dissolves into the section below. */
+.pixel-band {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+}
+.pixel-band > i {
+  aspect-ratio: 1;
+  background: color-mix(in oklab, var(--accent) calc((1 - var(--x)) * 100%), var(--accent-2, var(--accent)));
+  opacity: var(--o);
+  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.25), inset 0 1px 0 rgb(255 255 255 / 0.2);
+  animation: voxel-flicker 4s steps(1) infinite;
+  animation-delay: var(--t);
+}
+.pixel-band > i.off {
+  background: none;
+  box-shadow: none;
+  animation: none;
+}
+@keyframes voxel-flicker {
+  0%,
+  84% {
+    opacity: var(--o);
+  }
+  86%,
+  94% {
+    opacity: 0.1;
+  }
+}
+
+/* --------------------------------------------------------------- marquee */
+.marquee {
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 48s linear infinite;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ------------------------------------------------------------------ misc */
+.live-dot {
+  position: relative;
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  background: var(--color-ok);
+}
+.live-dot::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border: 1px solid var(--color-ok);
+  animation: ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+@keyframes ping {
+  75%,
+  100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+
+/* Prose inline code inside data strings rendered with set:html. */
+.prose-code code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  padding: 0.08em 0.35em;
+  background: rgb(255 255 255 / 0.07);
+  color: var(--color-fg);
+}

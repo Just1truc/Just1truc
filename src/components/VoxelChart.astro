@@ -1,0 +1,168 @@
+---
+/**
+ * Charts drawn as voxel cells. Cells light up (staggered) when the nearest
+ * .reveal ancestor scrolls into view. Values are also given as text, so the
+ * chart reads correctly without colour or motion.
+ *
+ * `race` rows replay their per-step time in real time: each track fills once
+ * per step and a counter shows how many steps it has done. Without JS or with
+ * reduced motion it stays a plain bar chart.
+ */
+import type { Chart } from '../data/portfolio';
+import { rampCss } from '../lib/ramp';
+
+interface Props {
+  chart: Chart;
+}
+const { chart } = Astro.props;
+const max = (chart.kind !== 'steps' && chart.max) || Math.max(...chart.items.map((i) => i.value));
+const MUTED = 'rgb(255 255 255 / 0.28)';
+
+const BAR_CELLS = 28;
+const STEP_ROWS = 14;
+---
+
+<figure class="p-5 sm:p-6" data-race={chart.kind === 'race' ? '' : undefined}>
+  <figcaption class="mb-5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+    <span class="kicker text-fg">{chart.title}</span>
+    <span class="text-xs text-muted">{chart.caption}</span>
+  </figcaption>
+
+  {
+    chart.kind !== 'steps' ? (
+      <ul class="focus-group space-y-4">
+        {chart.items.map((item) => {
+          const lit = Math.max(1, Math.round((item.value / max) * BAR_CELLS));
+          return (
+            <li data-ms={chart.kind === 'race' ? item.value : undefined}>
+              <div class="mb-1.5 flex items-baseline justify-between gap-3 text-sm">
+                <span class={item.muted ? 'text-muted' : 'text-fg'}>
+                  {item.label}
+                  {chart.kind === 'race' && <span class="race-steps ml-2 font-mono text-[11px] text-dim" data-steps aria-hidden="true" />}
+                </span>
+                <span class={`pixel text-base ${item.muted ? 'text-muted' : 'text-fg'}`}>
+                  {item.display}
+                  <span class="sr-only"> {chart.unit}</span>
+                </span>
+              </div>
+              <div class="grid gap-[3px]" style={`grid-template-columns: repeat(${BAR_CELLS}, minmax(0, 1fr))`} aria-hidden="true">
+                {Array.from({ length: BAR_CELLS }, (_, i) => (
+                  <i class:list={['vcell', { on: i < lit }]} style={`--v:${item.muted ? MUTED : rampCss(i / BAR_CELLS)};--i:${i}`} />
+                ))}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    ) : (
+      <ol class="focus-group grid items-end gap-2 sm:gap-3" style={`grid-template-columns: repeat(${chart.items.length}, minmax(0, 1fr))`}>
+        {chart.items.map((item, col) => {
+          const lit = Math.max(1, Math.round((item.value / max) * STEP_ROWS));
+          const first = col === 0;
+          const color = first ? MUTED : rampCss(0.95 - (col / (chart.items.length - 1)) * 0.95);
+          const prev = chart.items[col - 1];
+          return (
+            <li class="group flex min-w-0 flex-col items-center">
+              <span class="pixel mb-1 h-4 text-[10px] text-accent opacity-0 transition-opacity group-hover:opacity-100" aria-hidden="true">
+                {prev ? `−${(prev.value - item.value).toFixed(1)}` : ''}
+              </span>
+              <span class={`pixel mb-2 text-sm sm:text-base ${first ? 'text-muted' : 'text-fg'}`}>
+                {item.value}
+                <span class="sr-only"> {chart.unit}</span>
+              </span>
+              <div class="flex w-full flex-col-reverse gap-[3px]" aria-hidden="true">
+                {Array.from({ length: lit }, (_, r) => (
+                  <i class="vcell on" style={`--v:${color};--i:${col * 3 + r}`} />
+                ))}
+              </div>
+              <span class="mt-2 text-center text-[9px] leading-tight [overflow-wrap:anywhere] text-muted sm:text-[11px]">{item.label}</span>
+            </li>
+          );
+        })}
+      </ol>
+    )
+  }
+</figure>
+
+<style>
+  .vcell {
+    display: block;
+    aspect-ratio: 1;
+    background: rgb(255 255 255 / 0.05);
+  }
+  ol .vcell {
+    aspect-ratio: auto;
+    height: clamp(6px, 1.1vw, 11px);
+  }
+  .vcell.on {
+    background: var(--v);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.3),
+      inset 0 -2px 0 rgb(0 0 0 / 0.25);
+  }
+  :global(.js .reveal) .vcell.on {
+    opacity: 0;
+    transform: scale(0.4);
+    transition:
+      opacity 0.35s ease-out,
+      transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+    transition-delay: calc(300ms + var(--i) * 22ms);
+  }
+  :global(.js .reveal.in) .vcell.on {
+    opacity: 1;
+    transform: none;
+  }
+  /* The race toggles cells every frame: no easing. */
+  [data-race]:global(.racing) .vcell.on {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+</style>
+
+<script>
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll<HTMLElement>('[data-race]').forEach((fig) => {
+    if (reduced) return;
+    const rows = [...fig.querySelectorAll<HTMLElement>('[data-ms]')].map((el) => ({
+      ms: Number(el.dataset.ms),
+      cells: [...el.querySelectorAll<HTMLElement>('.vcell')],
+      steps: el.querySelector<HTMLElement>('[data-steps]'),
+      lit: -1,
+      done: -1,
+    }));
+    let start = 0;
+    let raf = 0;
+
+    const frame = (now: number) => {
+      const t = now - start;
+      for (const r of rows) {
+        const lit = Math.floor(((t % r.ms) / r.ms) * r.cells.length) + 1;
+        if (lit !== r.lit) {
+          r.cells.forEach((c, i) => c.classList.toggle('on', i < lit));
+          r.lit = lit;
+        }
+        const done = Math.floor(t / r.ms);
+        if (done !== r.done && r.steps) {
+          r.steps.textContent = `${done} step${done === 1 ? '' : 's'}`;
+          r.done = done;
+        }
+      }
+      raf = requestAnimationFrame(frame);
+    };
+
+    // Restart from zero each time the chart comes into view, so both rows start together.
+    new IntersectionObserver(
+      ([e]) => {
+        cancelAnimationFrame(raf);
+        if (!e.isIntersecting) return;
+        fig.classList.add('racing');
+        start = performance.now();
+        rows.forEach((r) => (r.lit = r.done = -1));
+        raf = requestAnimationFrame(frame);
+      },
+      { threshold: 0.4 },
+    ).observe(fig);
+  });
+</script>

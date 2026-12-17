@@ -1,0 +1,173 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Hero from '../components/Hero.astro';
+import Section from '../components/Section.astro';
+import CaseStudy from '../components/CaseStudy.astro';
+import ResearchCard from '../components/ResearchCard.astro';
+import PixelBand from '../components/PixelBand.astro';
+import Icon from '../components/Icon.astro';
+import Timeline from '../components/Timeline.astro';
+import { site } from '../data/portfolio';
+import { rampCss } from '../lib/ramp';
+
+const today = new Date();
+const year = today.getFullYear();
+/** Fractional year, for the timeline's ongoing roles. */
+const now = year + today.getMonth() / 12;
+---
+
+<BaseLayout>
+  <Nav />
+  <main id="main">
+    <Hero />
+
+    <!-- Stack marquee -->
+    <div class="marquee border-y border-line bg-panel/60 py-4" aria-label="Tools I work with">
+      <ul class="marquee-track">
+        {
+          [...site.stack, ...site.stack].map((s, i) => (
+            <li class="flex items-center gap-6 pr-6" aria-hidden={i >= site.stack.length ? 'true' : undefined}>
+              <span class="pixel text-sm whitespace-nowrap text-muted">{s}</span>
+              <i class="size-1.5" style={`background:${rampCss((i % site.stack.length) / site.stack.length)}`} />
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <Section
+      id="work"
+      index="01"
+      label="Selected work"
+      meta={`${site.cases.length} projects · all measured`}
+      title="Fewer milliseconds."
+      lede="Drag the models. Open “How it was measured” for the fine print."
+      accent="var(--color-v1)"
+      accent2="var(--color-v2)"
+    >
+      <div class="space-y-10">
+        {site.cases.map((c) => <CaseStudy item={c} />)}
+      </div>
+    </Section>
+
+    <Section
+      id="research"
+      index="02"
+      label="Research & open source"
+      meta="Tsinghua · first author"
+      title="Attention, rethought."
+      lede="Hover a speaker. Click a leaf."
+      accent="var(--color-v4)"
+      accent2="var(--color-v5)"
+      tone="dots"
+    >
+      <div class="grid gap-6 md:grid-cols-2">
+        {site.research.map((r) => <ResearchCard item={r} />)}
+      </div>
+
+      <h3 class="kicker reveal mt-16 mb-5 flex items-center gap-2.5">
+        <i class="size-2 bg-accent" aria-hidden="true"></i>Open source on GitHub
+      </h3>
+      <ul class="grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+        {
+          site.repos.map((r, i) => (
+            <li class="reveal bg-ink" style={`--d:${i * 50}ms`}>
+              <a href={r.href} class="glow-hover brackets group relative flex h-full flex-col bg-panel/70 p-5 transition-colors hover:bg-panel">
+                <span class="flex items-center justify-between gap-3">
+                  <span class="font-mono text-sm text-fg">
+                    <span class="text-dim">Just1truc/</span>
+                    {r.name}
+                  </span>
+                  <span class="pixel inline-flex items-center gap-1 text-sm text-accent">★ {r.stars}</span>
+                </span>
+                <span class="mt-2 text-sm leading-relaxed text-muted">{r.description}</span>
+                <span class="mt-4 flex items-center gap-2 font-mono text-[11px] text-dim">
+                  <i class="size-2" style={`background:${rampCss(i / site.repos.length)}`} aria-hidden="true" />
+                  {r.language}
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </Section>
+
+    <Section
+      id="experience"
+      index="03"
+      label="Experience"
+      meta={`2021 – ${year}`}
+      title="Engineer, consultant, researcher, teacher."
+      lede="Hover a bar."
+      accent="var(--color-v6)"
+      accent2="var(--color-v5)"
+      tone="grid"
+    >
+      <Timeline roles={site.timeline} now={now} />
+
+      <div class="reveal mt-4 grid gap-px border border-line bg-line sm:grid-cols-2">
+        <div class="relative overflow-hidden bg-panel px-5 py-4">
+          <div class="pointer-events-none absolute inset-0 bg-ramp opacity-15" aria-hidden="true"></div>
+          <p class="relative text-sm">
+            <span class="mr-2" aria-hidden="true">🏆</span><span class="font-semibold">{site.award.title}</span><span class="text-fg/70"> · Chengdu80 hackathon, Tsinghua</span>
+          </p>
+        </div>
+        <div class="bg-panel px-5 py-4">
+          <p class="text-sm text-fg/85">🇫🇷 French <span class="text-dim">·</span> 🇬🇧 English</p>
+        </div>
+      </div>
+    </Section>
+
+    <!-- Contact -->
+    <section id="contact" class="relative isolate overflow-hidden" style="--accent:var(--color-v3);--accent-2:var(--color-v5)" aria-labelledby="contact-heading">
+      <PixelBand seed={4} />
+      <div
+        class="pointer-events-none absolute bottom-[-30%] left-1/2 -z-10 h-[38rem] w-[70rem] max-w-[200vw] -translate-x-1/2 rounded-full opacity-30 blur-[120px]"
+        style="background: radial-gradient(ellipse, var(--color-v3), var(--color-v5) 50%, transparent 70%)"
+        aria-hidden="true"
+      >
+      </div>
+      <div class="container-x py-24 text-center sm:py-32">
+        <p class="kicker reveal inline-flex items-center gap-2.5"><i class="size-2 bg-accent" aria-hidden="true"></i><span class="text-fg">04 / Contact</span></p>
+        <h2 id="contact-heading" class="reveal mx-auto mt-4 max-w-4xl text-[clamp(2.4rem,7vw,5.5rem)] leading-[0.95] font-semibold tracking-[-0.045em] text-balance">
+          Got a model that’s <span class="pixel font-normal tracking-normal text-ramp">too slow</span>?
+        </h2>
+        <p class="reveal mx-auto mt-6 max-w-xl text-lg text-muted">
+          Open to ML systems, inference and kernel roles.
+        </p>
+
+        <div class="reveal mt-10 flex flex-wrap justify-center gap-3">
+          <a href={`mailto:${site.email}`} class="notch inline-flex items-center gap-2 bg-ramp px-5 py-3 font-medium text-ink transition-[filter] hover:brightness-110">
+            <Icon name="email" class="size-4" />
+            {site.email}
+          </a>
+          <button type="button" data-copy={site.email} class="notch inline-flex items-center gap-2 bg-white/[0.07] px-5 py-3 text-fg hover:bg-white/[0.14]">
+            <Icon name="copy" class="size-4" />
+            <span data-copy-label aria-live="polite">Copy email</span>
+          </button>
+        </div>
+        <ul class="reveal mt-6 flex flex-wrap justify-center gap-2">
+          {
+            site.socials.map((s) => (
+              <li>
+                <a href={s.href} class="inline-flex px-3 py-2 text-sm text-muted transition-colors hover:bg-white/5 hover:text-fg">
+                  {s.label} ↗
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <!-- Giant pixel wordmark -->
+      <div class="container-x" aria-hidden="true">
+        <p class="pixel text-ramp text-center text-[clamp(3.2rem,17vw,15rem)] leading-[0.8] select-none">justin.duc</p>
+      </div>
+      <footer class="container-x flex flex-col items-center justify-between gap-2 border-t border-line py-8 text-xs text-dim sm:flex-row">
+        <span>© {year} {site.name} · {site.location}</span>
+        <span class="pixel">astro · tailwind · zero client frameworks</span>
+      </footer>
+    </section>
+  </main>
+</BaseLayout>

@@ -1,0 +1,16 @@
+---
+/**
+ * Ramp-coloured text with one solid colour per character. Used in print,
+ * where `background-clip: text` (.text-ramp) leaves box artifacts in PDFs.
+ */
+import { rampCss } from '../lib/ramp';
+
+interface Props {
+  text: string;
+  class?: string;
+}
+const { text, class: className } = Astro.props;
+const chars = [...text];
+---
+
+<span class={className} aria-label={text}>{chars.map((c, i) => <span aria-hidden="true" style={`color:${rampCss(i / Math.max(1, chars.length - 1))}`}>{c}</span>)}</span>

@@ -1,0 +1,200 @@
+---
+/**
+ * Saute in one picture: each dialogue turn is folded into its own speaker's
+ * d×d memory (a running sum of outer products), which every token then reads.
+ * Animated: turns play in order, each one flowing into its speaker's memory,
+ * which re-writes itself. Hovering a speaker isolates it.
+ */
+const W = 320;
+const SPEAKERS = [
+  { name: 'A', color: 'var(--color-v1)' },
+  { name: 'B', color: 'var(--color-v4)' },
+  { name: 'C', color: 'var(--color-v6)' },
+];
+/** Speaker index of each turn, in order, with a turn length in cells. */
+const TURNS = [
+  [0, 5],
+  [1, 3],
+  [0, 4],
+  [2, 6],
+  [1, 4],
+  [0, 3],
+];
+const CELL = 9;
+const GAP = 2;
+const ROW = 17;
+const TOP = 6;
+const H = TOP + TURNS.length * ROW + 2;
+
+const MEM_X = 236;
+const MEM_N = 4; // drawn as a 4×4 grid
+const MEM_CELL = 7;
+const MEM_SIZE = MEM_N * MEM_CELL + (MEM_N - 1) * 2;
+const memY = (s: number) => TOP + 4 + s * ((H - TOP - 8 - MEM_SIZE) / (SPEAKERS.length - 1));
+
+/** Deterministic pseudo-random fill so each memory looks "written". */
+const shade = (s: number, i: number) => 0.25 + (((s * 7 + i * 13) % 11) / 11) * 0.75;
+
+const turns = TURNS.map(([s, len], t) => {
+  const y = TOP + t * ROW;
+  const endX = 22 + len * (CELL + GAP);
+  return { s, len, y, endX };
+});
+---
+
+<figure class="speaker-diagram" data-speakers={TURNS.length}>
+  <svg viewBox={`0 0 ${W} ${H}`} class="w-full" role="img" aria-label="Six dialogue turns from three speakers. Each turn feeds into its speaker's own memory matrix.">
+    {
+      turns.map((t, ti) => (
+        <g class="sd-turn" data-s={t.s} data-t={ti} style={`--sc:${SPEAKERS[t.s].color}`}>
+          <text x="0" y={t.y + CELL - 1} font-size="9" font-family="var(--font-mono)" fill="var(--sc)">
+            {SPEAKERS[t.s].name}
+          </text>
+          {Array.from({ length: t.len }, (_, i) => (
+            <rect class="sd-tok" x={22 + i * (CELL + GAP)} y={t.y} width={CELL} height={CELL} style={`--k:${i}`} />
+          ))}
+          <path
+            class="sd-wire"
+            pathLength="100"
+            d={`M ${t.endX + 4} ${t.y + CELL / 2} C ${MEM_X - 40} ${t.y + CELL / 2}, ${MEM_X - 40} ${memY(t.s) + MEM_SIZE / 2}, ${MEM_X - 6} ${memY(t.s) + MEM_SIZE / 2}`}
+          />
+        </g>
+      ))
+    }
+    {
+      SPEAKERS.map((sp, s) => (
+        <g class="sd-mem" data-s={s} style={`--sc:${sp.color}`}>
+          {Array.from({ length: MEM_N * MEM_N }, (_, i) => (
+            <rect
+              x={MEM_X + (i % MEM_N) * (MEM_CELL + 2)}
+              y={memY(s) + Math.floor(i / MEM_N) * (MEM_CELL + 2)}
+              width={MEM_CELL}
+              height={MEM_CELL}
+              fill="var(--sc)"
+              opacity={shade(s, i)}
+            />
+          ))}
+          <text x={MEM_X + MEM_SIZE + 8} y={memY(s) + MEM_SIZE / 2 + 3} font-size="9" font-family="var(--font-mono)" fill="currentColor" class="text-muted">
+            S{sp.name}
+          </text>
+          <rect class="sd-hit" x={MEM_X - 4} y={memY(s) - 4} width={MEM_SIZE + 30} height={MEM_SIZE + 8} />
+        </g>
+      ))
+    }
+  </svg>
+  <figcaption class="mt-3 flex justify-between text-xs text-muted">
+    <span>turns → one <span class="pixel text-fg">d×d</span> memory per speaker</span>
+    <span class="pixel text-accent">O(n)</span>
+  </figcaption>
+</figure>
+
+<style>
+  .sd-tok {
+    fill: var(--sc);
+    opacity: 0.85;
+  }
+  .sd-wire {
+    fill: none;
+    stroke: var(--sc);
+    stroke-opacity: 0.45;
+    stroke-width: 1;
+  }
+  .sd-hit {
+    fill: transparent;
+  }
+  .sd-turn,
+  .sd-mem {
+    transition: opacity 0.25s;
+  }
+
+  /* Playback (JS adds .playing and marks turns .past / .now). */
+  :global(.js) .playing .sd-turn:not(.past, .now) {
+    opacity: 0.25;
+  }
+  .playing .sd-turn.now .sd-tok {
+    animation: tok-in 0.3s backwards;
+    animation-delay: calc(var(--k) * 45ms);
+  }
+  .playing .sd-turn.now .sd-wire {
+    stroke-opacity: 1;
+    stroke-width: 1.6;
+    stroke-dasharray: 14 86;
+    animation: wire 0.7s linear 0.25s backwards;
+  }
+  .sd-mem.hit rect:not(.sd-hit) {
+    animation: mem-write 0.5s;
+  }
+  @keyframes tok-in {
+    from {
+      opacity: 0;
+      transform: translateY(-3px);
+    }
+  }
+  @keyframes wire {
+    from {
+      stroke-dashoffset: 100;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes mem-write {
+    40% {
+      fill: white;
+    }
+  }
+
+  /* Hover a speaker (turn or memory) to isolate it. */
+  .speaker-diagram[data-focus='0'] [data-s]:not([data-s='0']),
+  .speaker-diagram[data-focus='1'] [data-s]:not([data-s='1']),
+  .speaker-diagram[data-focus='2'] [data-s]:not([data-s='2']) {
+    opacity: 0.12 !important;
+  }
+  :global(.js) .speaker-diagram [data-s] {
+    cursor: crosshair;
+  }
+</style>
+
+<script>
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const TURN_MS = 1100;
+
+  document.querySelectorAll<HTMLElement>('[data-speakers]').forEach((fig) => {
+    const turns = [...fig.querySelectorAll<SVGGElement>('.sd-turn')];
+    const mems = [...fig.querySelectorAll<SVGGElement>('.sd-mem')];
+    let t = -1;
+    let timer = 0;
+
+    fig.addEventListener('pointerover', (e) => {
+      const s = (e.target as Element).closest<SVGElement>('[data-s]')?.dataset.s;
+      if (s === undefined) delete fig.dataset.focus;
+      else fig.dataset.focus = s;
+    });
+    fig.addEventListener('pointerleave', () => delete fig.dataset.focus);
+
+    if (reduced) return;
+
+    const step = () => {
+      t = (t + 1) % (turns.length + 1); // one idle beat with everything shown, then restart
+      turns.forEach((g, i) => {
+        g.classList.toggle('past', t === turns.length || i < t);
+        g.classList.toggle('now', i === t);
+      });
+      const cur = turns[t];
+      if (!cur) return;
+      const mem = mems[Number(cur.dataset.s)];
+      mem.classList.remove('hit');
+      // Land the write when the wire animation reaches the memory.
+      window.setTimeout(() => mem.classList.add('hit'), 850);
+    };
+
+    new IntersectionObserver(([e]) => {
+      clearInterval(timer);
+      fig.classList.toggle('playing', e.isIntersecting);
+      if (!e.isIntersecting) return;
+      t = -1;
+      step();
+      timer = window.setInterval(step, TURN_MS);
+    }).observe(fig);
+  });
+</script>

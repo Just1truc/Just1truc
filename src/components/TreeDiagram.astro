@@ -1,0 +1,168 @@
+---
+/**
+ * TreaT's binary memory tree: a query walks one root-to-leaf path
+ * (O(log N) routing) instead of comparing against every leaf.
+ * Interactive: queries are routed on a loop; clicking a leaf (or the button)
+ * routes a query to it. Without JS one fixed path is shown.
+ */
+import { rampCss } from '../lib/ramp';
+
+const DEPTH = 5; // levels, root = 0; 16 leaves
+const LEAVES = 2 ** (DEPTH - 1);
+const W = 320;
+const ROW = 30;
+const CELL = 10;
+/** Leaf highlighted when there is no JS. */
+const DEFAULT_LEAF = 11;
+
+/** Heap numbering: root = 1, children of n are 2n and 2n + 1. */
+const onPath = (heap: number, leafHeap: number) => {
+  for (let n = leafHeap; n >= 1; n = Math.floor(n / 2)) if (n === heap) return true;
+  return false;
+};
+const leafHeap = LEAVES + DEFAULT_LEAF;
+
+const nodes = Array.from({ length: 2 * LEAVES - 1 }, (_, k) => {
+  const heap = k + 1;
+  const level = Math.floor(Math.log2(heap));
+  const i = heap - 2 ** level;
+  const count = 2 ** level;
+  return { heap, level, x: ((i + 0.5) / count) * W, y: 8 + level * ROW };
+});
+const byHeap = (h: number) => nodes[h - 1];
+const H = 8 + (DEPTH - 1) * ROW + CELL + 4;
+---
+
+<figure class="tree-diagram" data-tree={LEAVES}>
+  <svg
+    viewBox={`0 0 ${W} ${H}`}
+    class="w-full overflow-visible"
+    role="img"
+    aria-label={`A binary memory tree of ${LEAVES} leaves. Each query is routed down a single path of ${DEPTH} nodes.`}
+  >
+    {
+      nodes.slice(1).map((n) => {
+        const p = byHeap(Math.floor(n.heap / 2));
+        return (
+          <line
+            class:list={['t-edge', { on: onPath(n.heap, leafHeap) }]}
+            data-n={n.heap}
+            x1={p.x}
+            y1={p.y + CELL / 2}
+            x2={n.x}
+            y2={n.y - CELL / 2}
+          />
+        );
+      })
+    }
+    {
+      nodes.map((n) => (
+        <rect
+          class:list={['t-node', { on: onPath(n.heap, leafHeap), leaf: n.level === DEPTH - 1 }]}
+          data-n={n.heap}
+          x={n.x - CELL / 2}
+          y={n.y - CELL / 2}
+          width={CELL}
+          height={CELL}
+          style={`--c:${rampCss(n.level / (DEPTH - 1))}`}
+        />
+      ))
+    }
+  </svg>
+  <figcaption class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+    <span>
+      query <span class="pixel text-fg" data-tree-q>q{DEFAULT_LEAF}</span> → <span class="pixel text-accent">{DEPTH}</span> of {
+        nodes.length
+      } nodes visited
+    </span>
+    <button type="button" class="notch kicker hidden bg-white/[0.07] px-2 py-1 text-[10px] text-fg hover:bg-white/[0.14]" data-tree-next>
+      ▸ route a query
+    </button>
+  </figcaption>
+</figure>
+
+<style>
+  .t-edge {
+    stroke: rgb(255 255 255 / 0.12);
+    stroke-width: 1;
+    transition: stroke 0.2s;
+  }
+  .t-edge.on {
+    stroke: var(--accent);
+    stroke-width: 1.6;
+  }
+  .t-node {
+    fill: rgb(255 255 255 / 0.1);
+    transition:
+      fill 0.2s,
+      transform 0.25s;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .t-node.on {
+    fill: var(--c);
+    transform: scale(1.25);
+  }
+  :global(.js) .t-node.leaf {
+    cursor: pointer;
+  }
+  :global(.js) .t-node.leaf:not(.on):hover {
+    fill: rgb(255 255 255 / 0.35);
+  }
+  :global(.js) [data-tree-next] {
+    display: inline-block;
+  }
+</style>
+
+<script>
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const STEP_MS = 170;
+  const LOOP_MS = 2600;
+
+  document.querySelectorAll<HTMLElement>('[data-tree]').forEach((fig) => {
+    const leaves = Number(fig.dataset.tree);
+    const get = (n: number) => fig.querySelectorAll<SVGElement>(`[data-n="${n}"]`);
+    const label = fig.querySelector<HTMLElement>('[data-tree-q]');
+    let timers: number[] = [];
+    let loop = 0;
+    let resume = 0;
+    let visible = false;
+
+    const route = (leaf: number) => {
+      timers.forEach(clearTimeout);
+      timers = [];
+      fig.querySelectorAll('.on').forEach((el) => el.classList.remove('on'));
+      if (label) label.textContent = `q${leaf}`;
+      const path: number[] = [];
+      for (let n = leaves + leaf; n >= 1; n = Math.floor(n / 2)) path.unshift(n);
+      path.forEach((n, i) => {
+        const light = () => get(n).forEach((el) => el.classList.add('on'));
+        if (reduced) light();
+        else timers.push(window.setTimeout(light, i * STEP_MS));
+      });
+    };
+    const randomLeaf = () => Math.floor(Math.random() * leaves);
+    const schedule = () => {
+      clearInterval(loop);
+      clearTimeout(resume);
+      if (visible && !reduced) loop = window.setInterval(() => route(randomLeaf()), LOOP_MS);
+    };
+
+    fig.addEventListener('click', (e) => {
+      const target = e.target as Element;
+      const node = target.closest<SVGElement>('.t-node.leaf');
+      if (node) route(Number(node.dataset.n) - leaves);
+      else if (target.closest('[data-tree-next]')) route(randomLeaf());
+      else return;
+      // Hold the picked route for a while before the loop resumes.
+      clearInterval(loop);
+      clearTimeout(resume);
+      resume = window.setTimeout(schedule, LOOP_MS * 2);
+    });
+
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      schedule();
+    }).observe(fig);
+  });
+</script>
