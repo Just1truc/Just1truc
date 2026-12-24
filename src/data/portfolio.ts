@@ -139,11 +139,11 @@ export const site = {
 
   heroStats: [
     {
-      value: 3.6,
+      value: 5.9,
       decimals: 1,
       suffix: '×',
-      label: 'faster image → 3D',
-      context: 'TRELLIS.2',
+      label: 'faster photo → castable 3D',
+      context: 'Vemoxel',
     },
     {
       value: 5.29,
@@ -247,22 +247,22 @@ export const site = {
       ],
     },
     {
-      id: 'trellis',
+      id: 'vemoxel',
       index: '02',
-      name: 'Optimized TRELLIS.2',
-      kicker: 'Image → 3D generation · Eclat',
-      status: { label: 'In progress', live: true },
+      name: 'Vemoxel',
+      kicker: 'Image → 3D jewelry · Vemoxel',
+      status: { label: 'Live', live: true },
       period: 'Dec 2026 – now',
       model: 'ring',
-      headline: 'Photo in, castable ring out. 17 seconds.',
-      summary: 'Custom fp16-accumulate Triton kernels and sampler tricks for TRELLIS.2 on a consumer Blackwell card.',
+      headline: 'Photo in, castable ring out. 18 seconds.',
+      summary: 'Custom fp16-accumulate Triton kernels and sampler tricks behind an image → 3D jewelry generator on a consumer Blackwell card, with every file closed, sized and ready to cast.',
       stats: [
-        { value: '3.6×', label: 'end to end' },
-        { value: '17.3 s', label: 'from 62.8 s' },
-        { value: '86', label: 'GEMM TFLOPS (was 48)' },
-        { value: '16 GB', label: 'RTX 5060 Ti' },
+        { value: '5.9×', label: 'faster to a castable file' },
+        { value: '17.8 s', label: 'photo → STL (was 104.5 s)' },
+        { value: '17/17', label: 'closed & manifold (was 0/15)' },
+        { value: '0.05 mm', label: 'median ring-size error' },
       ],
-      footnote: 'RTX 5060 Ti 16 GB. Generation time is warm (models loaded), same image and seed every run, each step cumulative. FP8 and SageAttention were rejected, so they are not shown.',
+      footnote: 'RTX 5060 Ti 16 GB. Headline stats: 17 real pieces, medians, against the open-source baseline run exactly as published (its files were 71 MB GLBs with a median 554 pinched edges; mine are ~4 MB STLs). Generation chart: warm (models loaded), same image and seed every run, each step cumulative. FP8 and SageAttention were rejected, so they are not shown.',
       charts: [{
         kind: 'steps',
         title: 'Generation time',
@@ -291,7 +291,7 @@ export const site = {
         ],
       }],
       tags: ['Triton', 'Blackwell', 'Diffusion Transformers', 'Flow matching', 'Sparse voxels'],
-      links: [],
+      links: [{ label: 'Live', href: 'https://vemoxel.com' }],
     },
     {
       id: 'kernellens',
@@ -436,15 +436,16 @@ engine = kl.compile(
   timeline: [
     {
       role: 'Full-Stack AI Developer',
-      company: 'Eclat',
+      company: 'Vemoxel',
       start: 2026.25,
-      note: 'TRELLIS.2 kernels',
+      note: 'image → 3D kernels',
       kind: 'work',
       place: 'Lyon, France',
       bullets: [
-        'Optimized Diffusion Transformers for TRELLIS.2 by integrating custom Blackwell-targeted kernels and replacing the attention mechanism.',
+        'Optimized the Diffusion Transformers of an image → 3D generator with custom Blackwell-targeted kernels and a replaced attention mechanism.',
         'Reduced VRAM usage from <b>15 GB to 4.5 GB</b>, cut generation time from <b>112 s to 51 s</b>, raised GPU occupancy up to <b>81%</b> and reduced HBM accesses.',
         'Invented proprietary algorithms for non-topological hole filling, orientation and scaling of 3D models.',
+        'Shipped it as <b>vemoxel.com</b>: photo to castable STL in <b>17.8 s</b> median, <b>5.9×</b> faster than the open-source baseline, <b>17/17</b> files closed and manifold.',
       ],
     },
     { role: 'Head of AI Research', company: 'Galiad', start: 2026.08, note: 'KernelLens', kind: 'work' },

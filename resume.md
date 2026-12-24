@@ -11,11 +11,12 @@ ML systems and kernel engineer with an MSc in Software Engineering (EPITECH) and
 
 ## Experience
 
-### Full-Stack AI Developer · Eclat
+### Full-Stack AI Developer · Vemoxel
 *Lyon, France · Apr 2026 – Present*
-- Optimized Diffusion Transformers for TRELLIS.2 by integrating custom Blackwell-targeted kernels and replacing the attention mechanism.
+- Optimized the Diffusion Transformers of an image → 3D generator with custom Blackwell-targeted kernels and a replaced attention mechanism.
 - Reduced VRAM usage from **15 GB to 4.5 GB**, cut generation time from **112 s to 51 s**, raised GPU occupancy up to **81%** and reduced HBM accesses.
 - Invented proprietary algorithms for non-topological hole filling, orientation and scaling of 3D models.
+- Shipped it as [vemoxel.com](https://vemoxel.com): photo to castable STL in **17.8 s** median, **5.9×** faster than the open-source baseline, **17/17** files closed and manifold.
 
 ### AI Optimization Consultant · Audioshake
 *Remote (California) · Sep 2025 – Apr 2026*

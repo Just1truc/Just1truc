@@ -29,7 +29,7 @@ const { model, class: className = '' } = Astro.props;
 
   /** Models are lists of integer cells (y up), coloured per cell. */
   const MODELS: Record<string, () => [number, number, number, RGB][]> = {
-    // TRELLIS: photo in, castable ring out. An upright band with a gem on top.
+    // Vemoxel: photo in, castable ring out. An upright band with a gem on top.
     ring() {
       const out: [number, number, number, RGB][] = [];
       const R = 6.5;
