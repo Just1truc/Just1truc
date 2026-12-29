@@ -255,7 +255,7 @@ export const site = {
       period: 'Dec 2026 – now',
       model: 'ring',
       headline: 'Photo in, castable ring out. 18 seconds.',
-      summary: 'Custom fp16-accumulate Triton kernels and sampler tricks behind an image → 3D jewelry generator on a consumer Blackwell card, with every file closed, sized and ready to cast.',
+      summary: 'Custom fp16-accumulate Triton kernels and sampler tricks behind an image → 3D jewelry generator on a consumer Blackwell card, and a trained 3D U-Net that rebuilds broken meshes as solid metal: every file closed, sized and ready to cast.',
       stats: [
         { value: '5.9×', label: 'faster to a castable file' },
         { value: '17.8 s', label: 'photo → STL (was 104.5 s)' },
@@ -290,7 +290,7 @@ export const site = {
           { label: 'GEMM · mine', value: 86, display: '86' },
         ],
       }],
-      tags: ['Triton', 'Blackwell', 'Diffusion Transformers', 'Flow matching', 'Sparse voxels'],
+      tags: ['Triton', 'Blackwell', 'Diffusion Transformers', 'Flow matching', 'Sparse voxels', '3D U-Net'],
       links: [{ label: 'Live', href: 'https://vemoxel.com' }],
     },
     {
@@ -445,8 +445,8 @@ engine = kl.compile(
         'Wrote fp16-accumulate Triton attention and GEMM kernels for the Diffusion Transformers of an image → 3D generator on a consumer Blackwell GPU (<b>79 vs 44</b> and <b>86 vs 48 TFLOPS</b>); with sampler forecasting and fusions, generation went from <b>62.8 s to 17.3 s</b>.',
         'Replaced pinned host weight copies with flashpack disk → VRAM streaming: pinned RAM <b>12.6 → 1.05 GB</b>, which ended the out-of-memory crashes on the server, with peak VRAM held at <b>7.8 GB</b> on a 16 GB card.',
         'Quantized the text-to-image model to MXFP8: weights <b>7.77 → 4.01 GB</b>, a 1024² image <b>6.1 → 3.4 s</b>.',
-        'Invented proprietary algorithms for non-topological hole filling, orientation and ring sizing of 3D models (<b>0.05 mm</b> median size error).',
-        'Shipped it as <b>vemoxel.com</b>: photo to castable STL in <b>17.8 s</b> median, <b>5.9×</b> faster than the open-source baseline, <b>17/17</b> files closed and manifold.',
+        'Trained a 10.8 M-parameter 3D U-Net that rebuilds broken AI meshes as solid metal (held-out IoU <b>0.981</b>): clean-up in <b>4 s</b>, surface kept, volume within <b>0.04 %</b>.',
+        'Shipped it as <b>vemoxel.com</b>: photo → castable STL in <b>17.8 s</b> median, <b>5.9×</b> faster than the open-source baseline, <b>17/17</b> closed and manifold, sized to <b>0.05 mm</b>.',
       ],
     },
     { role: 'Head of AI Research', company: 'Galiad', start: 2026.08, note: 'KernelLens', kind: 'work' },
