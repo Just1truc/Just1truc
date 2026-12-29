@@ -262,7 +262,7 @@ export const site = {
         { value: '17/17', label: 'closed & manifold (was 0/15)' },
         { value: '0.05 mm', label: 'median ring-size error' },
       ],
-      footnote: 'RTX 5060 Ti 16 GB. All stats: 17 real pieces, medians, same input and seed, against the open-source baseline run exactly as published (its files were 71 MB GLBs with a median 554 pinched edges; mine are ~4 MB STLs). The two structure stages run bit-exact (fused Triton kernels, outputs hash-identical); the 1024 refiner gets velocity forecasting on 5 of 12 steps, MXFP8 linears and 8-bit attention.',
+      footnote: 'RTX 5060 Ti 16 GB. All stats: 17 real pieces, medians, same input and seed, against the open-source baseline run exactly as published (its files were 71 MB GLBs with a median 554 pinched edges; mine are ~4 MB STLs). The two structure stages run bit-exact (fused Triton kernels, outputs hash-identical); the 1024 refiner gets velocity forecasting on 5 of 12 steps, MXFP8 linears and 8-bit attention. Clean-up: live site, click to result. Volume: real client rings cleaned, against their intact originals (the wrap thickens skins; the U-Net keeps the surface, with the wrap as fallback when its defect check fails).',
       charts: [{
         kind: 'steps',
         title: 'Generation time',
@@ -282,6 +282,46 @@ export const site = {
         items: [
           { label: 'Attention · FA2', value: 44, display: '44', muted: true },
           { label: 'Attention · mine', value: 79, display: '79' },
+        ],
+      },
+      {
+        kind: 'bars',
+        title: 'Coarse stage',
+        caption: 'seconds · output hash-identical to upstream',
+        unit: 's',
+        items: [
+          { label: 'Upstream', value: 11, display: '9.5–11', muted: true },
+          { label: 'Bit-exact', value: 7.7, display: '7.7' },
+        ],
+      },
+      {
+        kind: 'bars',
+        title: 'Clean-up',
+        caption: 'seconds · upload → castable file, live site',
+        unit: 's',
+        items: [
+          { label: 'First version', value: 9.8, display: '9.8', muted: true },
+          { label: 'Now', value: 4.0, display: '4.0' },
+        ],
+      },
+      {
+        kind: 'bars',
+        title: 'Volume after clean-up',
+        caption: '% off the intact piece · lower is better',
+        unit: '%',
+        items: [
+          { label: 'SDF wrap', value: 3.6, display: '+1.4–3.6', muted: true },
+          { label: '3D U-Net', value: 0.04, display: '0.04' },
+        ],
+      },
+      {
+        kind: 'bars',
+        title: 'Pinned host RAM',
+        caption: 'GB · weight streaming, lower is better',
+        unit: 'GB',
+        items: [
+          { label: 'Pinned copies', value: 12.6, display: '12.6', muted: true },
+          { label: 'flashpack', value: 1.05, display: '1.05' },
         ],
       }],
       tags: ['Triton', 'Blackwell', 'Diffusion Transformers', 'Flow matching', 'Sparse voxels', '3D U-Net'],
