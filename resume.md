@@ -12,8 +12,8 @@ ML systems and kernel engineer with an MSc in Software Engineering (EPITECH) and
 ## Experience
 
 ### Full-Stack AI Developer · Vemoxel
-*Lyon, France · Apr 2026 – Present*
-- Wrote fp16-accumulate Triton attention and GEMM kernels for the Diffusion Transformers of an image → 3D generator on a consumer Blackwell GPU (**79 vs 44** and **86 vs 48 TFLOPS**); with sampler forecasting and fusions, generation went from **62.8 s to 17.3 s**.
+*Lyon, France · Dec 2026 – Present*
+- Cut image → 3D generation from **47.5 s to 15.3 s** median on 17 pieces: bit-exact fused Triton kernels on the structure stages, velocity forecasting and MXFP8 on the refiner; wrote an fp16-accumulate attention kernel (**79 vs 44 TFLOPS**).
 - Replaced pinned host weight copies with flashpack disk → VRAM streaming: pinned RAM **12.6 → 1.05 GB**, which ended the out-of-memory crashes on the server, with peak VRAM held at **7.8 GB** on a 16 GB card.
 - Quantized the text-to-image model to MXFP8: weights **7.77 → 4.01 GB**, a 1024² image **6.1 → 3.4 s**.
 - Trained a 10.8 M-parameter 3D U-Net that rebuilds broken AI meshes as solid metal (held-out IoU **0.981**): clean-up in **4 s**, surface kept, volume within **0.04 %**.
