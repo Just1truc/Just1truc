@@ -62,8 +62,8 @@ ML systems and kernel engineer with an MSc in Software Engineering (EPITECH) and
 ---
 
 ## Education
-- **MSc Software Engineering, Architecture and Systems** · EPITECH, Lyon · Sep 2021 – Sep 2026 · GPA 3.88/4
-- **MSc Machine Learning** · Tsinghua University, Beijing · Sep 2024 – Jul 2025 · GPA 3.31/4
+- **MSc Software Engineering, Architecture and Systems** · EPITECH, Lyon · GPA 3.88/4
+- **MSc Machine Learning** · Tsinghua University, Beijing · GPA 3.31/4
 
 ## Awards & Languages
 - **Pioneer Award 2024**, Chengdu80 International Fintech Hackathon (Tsinghua): a working fintech prototype in 80 hours.

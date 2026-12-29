@@ -1,0 +1,279 @@
+---
+/**
+ * ATS-friendly résumé: same data as /cv/, but one column, black on white,
+ * real text only (no per-letter colouring, no pixel font, no grids), standard
+ * section names and contact details in the body. Colour is decoration only.
+ * `npm run cv` prints it to public/cv-ats.pdf (scripts/build-cv.mjs).
+ */
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
+import { site, type Role } from '../data/portfolio';
+import { formatMonth } from '../lib/dates';
+import { RAMP, rampCss } from '../lib/ramp';
+
+const r = site.resume;
+const experience = site.timeline.filter((x) => x.kind === 'work' && x.bullets);
+const education = site.timeline.filter((x) => x.kind === 'study');
+const range = (x: Role) => `${formatMonth(x.start)} – ${x.end ? formatMonth(x.end) : 'Present'}`;
+const bare = (href: string) => href.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+const portfolio = new URL(import.meta.env.BASE_URL, Astro.site).href;
+
+const contact = [
+  { label: site.email, href: `mailto:${site.email}` },
+  { label: bare(portfolio), href: portfolio },
+  ...site.socials.map((s) => ({ label: bare(s.href), href: s.href })),
+];
+/** Section marks walk the colour ramp. */
+const mark = (i: number) => `background:${rampCss(i / 4)}`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{site.name} · Résumé</title>
+    <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}favicon.svg`} />
+  </head>
+  <body>
+    <main class="sheet">
+      <div class="ramp" aria-hidden="true">
+        {RAMP.map((_, i) => <i style={`background:${rampCss(i / (RAMP.length - 1))}`} />)}
+      </div>
+
+      <header>
+        <h1>{site.name}</h1>
+        <p class="title">{site.title}</p>
+        <p class="contact">
+          {site.location}
+          {
+            contact.map((c) => (
+              <>
+                {' | '}
+                <a href={c.href}>{c.label}</a>
+              </>
+            ))
+          }
+        </p>
+      </header>
+
+      <section>
+        <h2><i style={mark(0)} />Summary</h2>
+        <p>{r.profile}</p>
+      </section>
+
+      <section>
+        <h2><i style={mark(1)} />Experience</h2>
+        {
+          experience.map((x) => (
+            <article>
+              <p class="row">
+                <span><b>{x.role}</b>, {x.company}</span>
+                <span class="when">{range(x)}</span>
+              </p>
+              <p class="where">{x.place}</p>
+              <ul>
+                {x.bullets!.map((b) => <li set:html={b} />)}
+              </ul>
+            </article>
+          ))
+        }
+      </section>
+
+      <section>
+        <h2><i style={mark(2)} />Projects</h2>
+        {
+          r.projects.map((p) => (
+            <article>
+              <p class="row">
+                <span><b>{p.name}</b>, {p.org.replaceAll(' · ', ', ')}</span>
+                <span class="when">{p.period}</span>
+              </p>
+              <ul>
+                {p.bullets.map((b) => <li set:html={b} />)}
+              </ul>
+            </article>
+          ))
+        }
+      </section>
+
+      <section>
+        <h2><i style={mark(3)} />Education</h2>
+        {
+          education.map((e) => (
+            <article>
+              <p class="row">
+                <span><b>{e.role}</b>, {e.company}</span>
+                <span class="when">{e.place}</span>
+              </p>
+              <p class="where">{e.detail?.replaceAll(' · ', ' | ')}</p>
+            </article>
+          ))
+        }
+        <article>
+          <p class="row">
+            <span><b>{site.award.title}</b>, Chengdu80 International Fintech Hackathon (Tsinghua)</span>
+            <span class="when">{site.award.date}</span>
+          </p>
+          <p class="where">Designed and built a working fintech prototype in 80 hours.</p>
+        </article>
+      </section>
+
+      <section>
+        <h2><i style={mark(4)} />Skills</h2>
+        <ul class="skills">
+          {
+            r.skills.map((g) => (
+              <li>
+                <b>{g.group[0].toUpperCase() + g.group.slice(1)}:</b> {g.items.map((t) => t.replaceAll(' · ', ', ')).join(', ')}
+              </li>
+            ))
+          }
+          <li><b>Languages:</b> French (native), English (fluent)</li>
+        </ul>
+      </section>
+    </main>
+  </body>
+</html>
+
+<style>
+  @page {
+    size: A4;
+    margin: 9mm 14mm 8mm;
+  }
+  :global(html) {
+    background: #fff;
+    color: #16161d;
+    font-family: 'Geist Variable', Arial, Helvetica, sans-serif;
+    font-size: 9.1px;
+    line-height: 1.37;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  :global(body) {
+    margin: 0;
+  }
+  @media screen {
+    :global(body) {
+      background: #e9e9ee;
+      padding: 24px 0;
+    }
+    .sheet {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      padding: 10mm 14mm;
+      box-sizing: border-box;
+      background: #fff;
+      box-shadow: 0 1px 4px rgb(0 0 0 / 0.15);
+    }
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+  p,
+  ul {
+    margin: 0;
+  }
+
+  /* A row of voxels in the site's ramp: the only nod to the dark design. */
+  .ramp {
+    display: flex;
+    gap: 2px;
+    margin-bottom: 10px;
+  }
+  .ramp i {
+    width: 9px;
+    height: 9px;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 650;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+  .title {
+    margin-top: 3px;
+    font-size: 12.5px;
+    font-weight: 550;
+    color: #8a2a6e;
+  }
+  .contact {
+    margin-top: 6px;
+    font-size: 9px;
+    color: #4a4a55;
+  }
+
+  section {
+    margin-top: 8px;
+  }
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0 0 5px;
+    padding-bottom: 3px;
+    border-bottom: 1px solid #d9d9e0;
+    font-size: 10.5px;
+    font-weight: 650;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  h2 i {
+    width: 7px;
+    height: 7px;
+  }
+
+  article {
+    break-inside: avoid;
+  }
+  article + article {
+    margin-top: 6px;
+  }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 10.2px;
+  }
+  .row b {
+    font-weight: 620;
+  }
+  .when {
+    flex-shrink: 0;
+    font-size: 9.2px;
+    color: #4a4a55;
+  }
+  .where {
+    font-size: 9.2px;
+    color: #6a6a75;
+  }
+
+  ul {
+    padding-left: 13px;
+  }
+  article ul {
+    margin-top: 3px;
+  }
+  li + li {
+    margin-top: 1.5px;
+  }
+  li::marker {
+    color: #8a2a6e;
+  }
+  li :global(b) {
+    font-weight: 620;
+  }
+  li :global(code) {
+    font-family: 'Geist Mono Variable', Consolas, monospace;
+    font-size: 0.92em;
+  }
+  .skills {
+    list-style: none;
+    padding: 0;
+  }
+</style>

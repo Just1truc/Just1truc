@@ -1,6 +1,7 @@
 /**
- * Prints the /cv/ page to public/cv.pdf (and Justin_Duc_CV.pdf at the repo
- * root, which the GitHub profile links to) with headless Chrome.
+ * Prints the résumé pages to PDF with headless Chrome: /cv/ (styled) to
+ * public/cv.pdf and /cv-ats/ (plain, for applicant tracking systems) to
+ * public/cv-ats.pdf, each copied to the repo root for the GitHub profile.
  * Run `npm run cv`; it builds the site first. Set CHROME to pick a browser.
  */
 import { execFile, execFileSync } from 'node:child_process';
@@ -12,7 +13,10 @@ import { preview } from 'astro';
 import config from '../astro.config.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const out = `${root}public/cv.pdf`;
+const pages = [
+  { path: 'cv/', pdf: 'cv.pdf', copy: 'Justin_Duc_CV.pdf' },
+  { path: 'cv-ats/', pdf: 'cv-ats.pdf', copy: 'Justin_Duc_CV_ATS.pdf' },
+];
 const port = 4398;
 
 const findChrome = () => {
@@ -31,11 +35,12 @@ const findChrome = () => {
 const profile = mkdtempSync(`${tmpdir()}/cv-chrome-`);
 const server = await preview({ root, server: { host: '127.0.0.1', port }, logLevel: 'warn' });
 try {
-  // Async: the preview server runs in this process and must keep serving.
-  const started = Date.now();
-  await promisify(execFile)(
-    findChrome(),
-    [
+  const chrome = findChrome();
+  for (const page of pages) {
+    const out = `${root}public/${page.pdf}`;
+    // Async: the preview server runs in this process and must keep serving.
+    const started = Date.now();
+    await promisify(execFile)(chrome, [
       '--headless=new',
       '--disable-gpu',
       '--no-pdf-header-footer',
@@ -43,13 +48,13 @@ try {
       '--virtual-time-budget=5000',
       `--user-data-dir=${profile}`,
       `--print-to-pdf=${out}`,
-      `http://127.0.0.1:${port}${config.base}cv/`,
-    ],
-  );
-  if (!(statSync(out, { throwIfNoEntry: false })?.mtimeMs >= started)) throw new Error('Chrome did not write the PDF.');
+      `http://127.0.0.1:${port}${config.base}${page.path}`,
+    ]);
+    if (!(statSync(out, { throwIfNoEntry: false })?.mtimeMs >= started)) throw new Error(`Chrome did not write ${page.pdf}.`);
+    copyFileSync(out, `${root}${page.copy}`);
+    console.log(`wrote public/${page.pdf} and ${page.copy}`);
+  }
 } finally {
   await server.stop();
   rmSync(profile, { recursive: true, force: true });
 }
-copyFileSync(out, `${root}Justin_Duc_CV.pdf`);
-console.log(`wrote ${out} and Justin_Duc_CV.pdf`);

@@ -15,7 +15,7 @@ AI systems & kernel optimization engineer · Triton & CUDA kernels, and the comp
 <br />
 <br />
 
-<sub><a href="Justin_Duc_CV.pdf">Résumé (PDF)</a></sub>
+<sub><a href="Justin_Duc_CV.pdf">Résumé (PDF)</a> · <a href="Justin_Duc_CV_ATS.pdf">Plain version</a></sub>
 
 <br />
 
