@@ -252,7 +252,7 @@ export const site = {
       name: 'Vemoxel',
       kicker: 'Image → 3D jewelry · Vemoxel',
       status: { label: 'Live', live: true },
-      period: 'Dec 2026 – now',
+      period: 'Dec 2025 – now',
       model: 'ring',
       headline: 'Photo in, castable ring out. 18 seconds.',
       summary: 'Bit-exact Triton kernels, velocity forecasting and MXFP8 behind an image → 3D jewelry generator on a consumer Blackwell card, and a trained 3D U-Net that rebuilds broken meshes as solid metal: every file closed, sized and ready to cast.',
@@ -475,7 +475,7 @@ engine = kl.compile(
     {
       role: 'Full-Stack AI Developer',
       company: 'Vemoxel',
-      start: 2026.92,
+      start: 2025.92,
       note: '47.5 → 15.3 s',
       kind: 'work',
       place: 'Lyon, France',

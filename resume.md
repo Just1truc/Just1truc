@@ -12,7 +12,7 @@ ML systems and kernel engineer with an MSc in Software Engineering (EPITECH) and
 ## Experience
 
 ### Full-Stack AI Developer · Vemoxel
-*Lyon, France · Dec 2026 – Present*
+*Lyon, France · Dec 2025 – Present*
 - Cut image → 3D generation from **47.5 s to 15.3 s** median on 17 pieces: bit-exact fused Triton kernels on the structure stages, velocity forecasting and MXFP8 on the refiner; wrote an fp16-accumulate attention kernel (**79 vs 44 TFLOPS**).
 - Replaced pinned host weight copies with flashpack disk → VRAM streaming: pinned RAM **12.6 → 1.05 GB**, which ended the out-of-memory crashes on the server, with peak VRAM held at **7.8 GB** on a 16 GB card.
 - Quantized the text-to-image model to MXFP8: weights **7.77 → 4.01 GB**, a 1024² image **6.1 → 3.4 s**.
