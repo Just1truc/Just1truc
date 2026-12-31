@@ -139,6 +139,13 @@ export const site = {
 
   heroStats: [
     {
+      value: 124,
+      prefix: '$',
+      suffix: 'k',
+      label: 'less GPU cost per year, same training',
+      context: 'Estimate · Nemotron 30B · 8×H200 nonstop at $4/GPU-hour',
+    },
+    {
       value: 5.9,
       decimals: 1,
       suffix: '×',
@@ -158,12 +165,6 @@ export const site = {
       suffix: '×',
       label: 'vs torch.compile',
       context: 'KernelLens · OPT-2.7B',
-    },
-    {
-      value: 9,
-      display: '1,137→9',
-      label: 'lines of C++ → Python',
-      context: 'KernelLens',
     },
   ] satisfies Stat[] as Stat[],
 
@@ -193,7 +194,7 @@ export const site = {
       index: '01',
       name: 'Halo Competition',
       kicker: 'Training throughput · White Circle',
-      status: { label: 'Submitted · results Dec 18' },
+      status: { label: 'Submitted · Dec 2026' },
       period: 'Dec 1 – 10, 2026',
       model: 'halo',
       headline: 'Three entries. Every step faster.',
@@ -205,7 +206,7 @@ export const site = {
         { value: '10 days', label: '$400k competition' },
       ],
       footnote:
-        'Nemotron: geometric mean over 11 points (1k–32k tokens), 3 interleaved repeats each, 8×H200; best point 1.912× at 8k. Olala: geometric mean over 9 points on one RTX PRO 6000, 9.49× at 1k shown. Tokenizer (built by @masterfl0w): tokens/s on 16 CPUs, every token id identical; Qwen3 never hits the cache. All measured with Halo’s compare.py against each base commit.',
+        'Nemotron: geometric mean over 11 points (1k–32k tokens), 3 interleaved repeats each, 8×H200; best point 1.912× at 8k. Cost estimate: 8 GPUs × 8,760 h × $4/GPU-hour ≈ $280k a year; 1.79× faster means 44% less GPU time, about $124k. Olala: geometric mean over 9 points on one RTX PRO 6000, 9.49× at 1k shown. Tokenizer (built by @masterfl0w): tokens/s on 16 CPUs, every token id identical; Qwen3 never hits the cache. All measured with Halo’s compare.py against each base commit.',
       charts: [
         {
           kind: 'bars',
